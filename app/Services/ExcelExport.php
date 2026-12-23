@@ -65,6 +65,10 @@ class ExcelExport
 
     public static function createXlsxFile(string $filePath, string $title, array $headers, array $rows): bool
     {
+        if (!class_exists(\ZipArchive::class)) {
+            return false;
+        }
+
         $zip = new \ZipArchive();
         if ($zip->open($filePath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
             return false;
@@ -230,6 +234,9 @@ class ExcelExport
             if (!empty($rows)) {
                 return $rows;
             }
+            if ($ext === 'xlsx' || str_starts_with($magic, "PK\x03\x04")) {
+                return [];
+            }
         }
 
         // 2. Check if HTML / XML table format (.xls exported from web systems)
@@ -252,6 +259,10 @@ class ExcelExport
      */
     public static function parseXlsx(string $filePath): array
     {
+        if (!class_exists(\ZipArchive::class)) {
+            return [];
+        }
+
         $zip = new \ZipArchive();
         if ($zip->open($filePath) !== true) {
             return [];
