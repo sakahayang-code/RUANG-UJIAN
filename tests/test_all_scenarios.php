@@ -335,18 +335,22 @@ $budgetId2 = Database::insert('committee_budgets', [
 $totalRab = (int)Database::fetchColumn("SELECT SUM(total_amount) FROM committee_budgets WHERE work_program_id = ?", [$wpId]);
 assertTest('Skenario G', 'Perhitungan RAB Otomatis Berfungsi Akurat', $totalRab >= 700000, "Total RAB: Rp " . number_format($totalRab, 0, ',', '.'));
 
-// Test DOCX Generation with DocxGenerator
-$docGen = new DocxGenerator("Program Kerja Ujian");
-$docGen->addTitle("PROGRAM KERJA PANITIA UJIAN");
-$docGen->addParagraph("Dokumen Program Kerja Resmi 20 Bab.");
-$docGen->addTable(['No', 'Uraian Anggaran', 'Total'], [
-    [1, 'Penggandaan Naskah Soal', 'Rp 450.000'],
-    [2, 'Konsumsi Panitia', 'Rp 250.000']
-]);
-$docxTemp = sys_get_temp_dir() . '/test_program_kerja.docx';
-$docGen->save($docxTemp);
-assertTest('Skenario G', 'Ekspor Dokumen Word (.docx) Berhasil Dibuat', file_exists($docxTemp) && filesize($docxTemp) > 1000, "Ukuran file: " . filesize($docxTemp) . " bytes");
-@unlink($docxTemp);
+// Test DOCX generation only when the required PHP extension is available.
+if (class_exists(\ZipArchive::class)) {
+    $docGen = new DocxGenerator("Program Kerja Ujian");
+    $docGen->addTitle("PROGRAM KERJA PANITIA UJIAN");
+    $docGen->addParagraph("Dokumen Program Kerja Resmi 20 Bab.");
+    $docGen->addTable(['No', 'Uraian Anggaran', 'Total'], [
+        [1, 'Penggandaan Naskah Soal', 'Rp 450.000'],
+        [2, 'Konsumsi Panitia', 'Rp 250.000']
+    ]);
+    $docxTemp = sys_get_temp_dir() . '/test_program_kerja.docx';
+    $docGen->save($docxTemp);
+    assertTest('Skenario G', 'Ekspor Dokumen Word (.docx) Berhasil Dibuat', file_exists($docxTemp) && filesize($docxTemp) > 1000, "Ukuran file: " . filesize($docxTemp) . " bytes");
+    @unlink($docxTemp);
+} else {
+    echo "  [SKIP] Ekspor DOCX memerlukan ekstensi PHP ZipArchive.\n";
+}
 
 // 9. Scenario H: Attendance Linked to Assigned Roles
 echo "\n>>> SKENARIO H: Integrasi Kehadiran dengan Penugasan Resmi...\n";

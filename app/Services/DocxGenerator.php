@@ -46,6 +46,10 @@ class DocxGenerator
 
     public function build(): string
     {
+        if (!class_exists(ZipArchive::class)) {
+            throw new \RuntimeException('Ekstensi PHP ZipArchive (zip) diperlukan untuk membuat dokumen DOCX.');
+        }
+
         $tempFile = tempnam(sys_get_temp_dir(), 'docx_');
         $zip = new ZipArchive();
 

@@ -71,4 +71,4 @@ echo "\nHASIL VERIFIKASI RUTE: {$passed} BERHASIL, {$failed} GAGAL\n";
 if ($failed > 0) {
     exit(1);
 }
-echo "SEMUA 181 RUTE DAN TOMBOL TERVERIFIKASI AKTIF & VALID 100%!\n";
+echo "SEMUA {$passed} ACTION CONTROLLER YANG TERDAFTAR LOLOS VERIFIKASI.\n";
